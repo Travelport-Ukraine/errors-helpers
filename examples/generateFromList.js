@@ -1,19 +1,17 @@
-const { createErrorClass, createErrorsList, helpers } = require('../src')('optional-custom-source');
+const { createErrorClass, createErrorsList, helpers } = require('..')('optional-custom-source');
 
 const RuntimeError = createErrorClass('RuntimeError', 'Error during validation.', Error);
 const ValidationError = createErrorClass('ValidationError', 'Error during validation.', Error);
 
-const UserValidationError = createErrorClass(
-  'UserValidationError',
-  'Error during user validation.',
-  ValidationError
+const UserValidationError = createErrorClass('UserValidationError', 'Error during user validation.', ValidationError);
+
+const UserValidationErrors = createErrorsList(
+  {
+    NO_NAME: 'Please specify name.',
+    NO_LOGIN: 'Please specify login.',
+  },
+  UserValidationError,
 );
-
-const UserValidationErrors = createErrorsList({
-  NO_NAME: 'Please specify name.',
-  NO_LOGIN: 'Please specify login.',
-}, UserValidationError);
-
 
 try {
   try {
