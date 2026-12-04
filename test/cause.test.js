@@ -54,6 +54,29 @@ describe('v2 cause interoperability', () => {
     });
   });
 
+  it('visits each error once in a mixed cycle below the root', () => {
+    const trip = new TripServicesError('Trip');
+    const provider = new ProviderError('Provider', { cause: trip });
+    trip.causedBy = provider;
+    const tcp = TcpError(null, trip);
+
+    const report = getObject(tcp);
+    assert.equal(report.causedBy.message, trip.message);
+    assert.equal(report.causedBy.causedBy.message, provider.message);
+    assert.equal('causedBy' in report.causedBy.causedBy, false);
+    assert.deepEqual(getFullStack(tcp), [provider.stack, trip.stack, tcp.stack]);
+    assert.equal(hasErrorClass(tcp, ProviderError), true);
+    assert.equal(hasErrorClass(tcp, TypeError), false);
+  });
+
+  it('treats a self-referencing error as a single link', () => {
+    const err = new Error('Loop');
+    err.cause = err;
+    assert.equal('causedBy' in getObject(err), false);
+    assert.deepEqual(getFullStack(err), [err.stack]);
+    assert.equal(hasErrorClass(err, TypeError), false);
+  });
+
   it('prefers the native branch when both fields exist at an inner link', () => {
     const provider = new ProviderError('Provider');
     const legacy = new TypeError('Legacy');
