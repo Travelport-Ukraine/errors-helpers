@@ -2,12 +2,14 @@ import getCause from './get-cause';
 
 export default function getFullStack(err: unknown): string[] {
   const stack: string[] = [];
-  const visited = new Set<Error>();
-  let e = err as Error | undefined;
-  while (e && !visited.has(e) && e.stack) {
+  const visited = new Set<unknown>();
+  let e = err;
+  while (e && !visited.has(e)) {
+    const currentStack = (e as { stack?: unknown }).stack;
+    if (typeof currentStack !== 'string' || currentStack.length === 0) break;
     visited.add(e);
-    stack.push(e.stack);
-    e = getCause(e) as Error | undefined;
+    stack.push(currentStack);
+    e = getCause(e);
   }
   return stack.reverse();
 }

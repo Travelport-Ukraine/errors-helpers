@@ -131,6 +131,16 @@ describe('v2 cause interoperability', () => {
     assert.equal(primitive.stack.includes('\nundefined'), false);
   });
 
+  it('stops collecting stacks at the first missing, empty, or non-string stack', () => {
+    const provider = new ProviderError('Provider');
+    for (const stack of [undefined, '', 42, { message: 'Upstream' }]) {
+      const parent = { stack, cause: provider };
+      const outer = new Error('Wrapper', { cause: parent });
+      assert.deepEqual(getFullStack(parent), []);
+      assert.deepEqual(getFullStack(outer), [outer.stack]);
+    }
+  });
+
   it('constructs native errors in runtimes without V8 stack capture', () => {
     const { captureStackTrace } = Error;
     try {
