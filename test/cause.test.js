@@ -131,14 +131,21 @@ describe('v2 cause interoperability', () => {
     assert.equal(primitive.stack.includes('\nundefined'), false);
   });
 
-  it('stops collecting stacks at the first missing, empty, or non-string stack', () => {
+  it('collects deeper stacks through links with missing, empty, or non-string stacks', () => {
     const provider = new ProviderError('Provider');
     for (const stack of [undefined, '', 42, { message: 'Upstream' }]) {
       const parent = { stack, cause: provider };
       const outer = new Error('Wrapper', { cause: parent });
-      assert.deepEqual(getFullStack(parent), []);
-      assert.deepEqual(getFullStack(outer), [outer.stack]);
+      assert.deepEqual(getFullStack(parent), [provider.stack]);
+      assert.deepEqual(getFullStack(outer), [provider.stack, outer.stack]);
     }
+  });
+
+  it('visits a stackless link only once in a mixed cause cycle', () => {
+    const stackless = {};
+    const provider = new ProviderError('Provider', { cause: stackless });
+    stackless.causedBy = provider;
+    assert.deepEqual(getFullStack(stackless), [provider.stack]);
   });
 
   it('constructs native errors in runtimes without V8 stack capture', () => {

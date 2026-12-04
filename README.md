@@ -152,7 +152,7 @@ Returns a plain object for JSON reporting. Truthy parents are serialized recursi
 <a name="fullstack"></a>
 ### helpers.getFullStack(error)
 
-Returns stacks from the deepest cause to the outermost error. Traversal stops at a repeated link or at the first link whose stack is missing, empty, or not a string.
+Returns the available nonempty string stacks from the deepest cause to the outermost error. The helper follows causes through links that lack a usable stack and visits each link at most once.
 
 **Returns**: `Array\<String>`
 
