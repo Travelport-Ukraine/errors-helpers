@@ -1,17 +1,22 @@
 {
   "name": "node-errors-helpers",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Some helpers for better error handling in Node.js",
-  "main": "src/index.js",
+  "main": "dist/index.js",
   "files": [
-    "src"
+    "dist"
   ],
   "scripts": {
-    "lint": "eslint src/**.js test/**.test.js",
-    "cover": "nyc npm run test",
-    "test": "mocha --recursive",
+    "build": "tsc && esbuild src/index.ts --bundle --sourcemap --platform=neutral --format=cjs --target=es2020 --outfile=dist/index.js",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write",
+    "pretest": "npm run build",
+    "test": "node --test",
+    "precover": "npm run build",
+    "cover": "c8 --include dist/index.js --reporter=text --reporter=lcovonly node --test",
     "test:examples": "node examples/",
-    "prepublish": "npm run lint && npm run test"
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run lint && npm test"
   },
   "repository": {
     "type": "git",
@@ -21,18 +26,20 @@
     "error",
     "helpers"
   ],
-  "author": "Mark Orel <mail.ormark@gmail.com>",
+  "author": "Dmytro Chertousov <d.chertousov@gmail.com>",
   "contributors": [
-    "Dmitry Chertousov <d.chertousov@gmail.com>",
+    "Mark Orel <mail.ormark@gmail.com>",
     "Mark Omarov <dev.mark.omarov@gmail.com"
   ],
   "license": "MIT",
   "devDependencies": {
-    "chai": "^3.5.0",
-    "eslint": "^7.13.0",
-    "eslint-config-airbnb-base": "^13.1.0",
-    "eslint-plugin-import": "^2.14.0",
-    "nyc": "^15.1.0",
-    "mocha": "^8.2.1"
+    "@biomejs/biome": "2.6.3",
+    "c8": "~12.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.0"
+  },
+  "types": "dist/index.d.ts",
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
